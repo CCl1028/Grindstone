@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Viewpoint Forging Report</title>
+    <style>
+      :root {
+        --bg: #f2e5d3;
+        --panel: rgba(255, 255, 253, 0.88);
+        --text: #544841;
+        --muted: #918277;
+        --line: rgba(156, 140, 126, 0.1);
+        --purple: #cab9e1;
+        --green: #bdd3c1;
+        --orange: #e6c5ad;
+        --red: #ddb5b5;
+        --blue: #bfd3e0;
+        --shadow: 0 12px 30px rgba(126, 107, 91, 0.07);
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(190, 170, 215, 0.22), transparent 34%),
+          radial-gradient(circle at top right, rgba(220, 178, 145, 0.24), transparent 26%),
+          linear-gradient(180deg, #f2e5d3 0%, #eddcc8 50%, #e8d5c0 100%);
+        min-height: 100vh;
+      }
+
+      .page {
+        width: min(1180px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 40px 0 72px;
+      }
+
+      .hero {
+        padding: 28px;
+        border: 1px solid var(--line);
+        border-radius: 28px;
+        background: linear-gradient(135deg, rgba(202, 185, 225, 0.18) 0%, rgba(189, 211, 193, 0.12) 50%, rgba(255, 255, 253, 0.88) 100%);
+        border-top: 3px solid var(--purple);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(8px);
+      }
+
+      .panel {
+        padding: 22px;
+        border-radius: 24px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-top: 2px solid var(--green);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(8px);
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: rgba(189, 211, 193, 0.22);
+        color: #7d6f66;
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 18px 0 12px;
+        font-size: clamp(30px, 5vw, 52px);
+        line-height: 1.08;
+        color: #3d332d;
+      }
+
+      .lead {
+        margin: 0;
+        max-width: 760px;
+        color: var(--muted);
+        font-size: 17px;
+        line-height: 1.8;
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 24px;
+      }
+
+      .chip {
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: rgba(189, 211, 193, 0.22);
+        color: #5a7260;
+        font-size: 13px;
+        border: 1px solid rgba(156, 140, 126, 0.08);
+      }
+
+      .switcher {
+        display: inline-flex;
+        gap: 8px;
+        margin: 28px 0 20px;
+        padding: 6px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.55);
+      }
+
+      .switcher button {
+        border: 0;
+        cursor: pointer;
+        border-radius: 999px;
+        padding: 10px 16px;
+        background: transparent;
+        color: var(--muted);
+        font-size: 14px;
+        transition: 180ms ease;
+      }
+
+      .switcher button.active {
+        color: #6b5a8a;
+        background: rgba(202, 185, 225, 0.18);
+        font-weight: 600;
+      }
+
+      .view { display: none; }
+      .view.active { display: block; }
+
+      .grid { display: grid; gap: 16px; }
+
+      .publish-grid {
+        grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.8fr);
+      }
+
+      .panel h2, .panel h3 { margin-top: 0; color: #4a3f39; }
+
+      .title-list, .meta-list, .timeline, .tree-column {
+        display: grid;
+        gap: 12px;
+      }
+
+      .title-item, .meta-card, .role-card, .timeline-item, .tree-node {
+        padding: 14px 16px;
+        border-radius: 18px;
+        background: linear-gradient(135deg, rgba(202, 185, 225, 0.1), rgba(189, 211, 193, 0.1));
+        background-color: rgba(255, 255, 255, 0.32);
+        border: 1px solid rgba(156, 140, 126, 0.1);
+        backdrop-filter: blur(6px);
+      }
+
+      .title-item strong {
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      .statement {
+        margin: 0;
+        color: #4a3f39;
+        font-size: 18px;
+        line-height: 1.9;
+      }
+
+      .meta-card small, .timeline-item small, .tree-node small {
+        color: var(--muted);
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      .thinking-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+        align-items: start;
+      }
+
+      .tree-board {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .tree-column h3 {
+        margin-bottom: 10px;
+        font-size: 15px;
+        color: #8d7f75;
+      }
+
+      .tag {
+        display: inline-flex;
+        padding: 4px 10px;
+        border-radius: 999px;
+        margin-right: 8px;
+        margin-bottom: 8px;
+        font-size: 12px;
+        border: 1px solid rgba(156, 140, 126, 0.08);
+      }
+
+      .tag.author { background: rgba(163, 198, 170, 0.4); color: #4a6b50; }
+      .tag.shared { background: rgba(180, 160, 210, 0.35); color: #6b5a8a; }
+      .tag.ai { background: rgba(220, 185, 155, 0.38); color: #8a6d4f; }
+
+      .role-cards {
+        display: grid;
+        gap: 12px;
+        margin-top: 14px;
+      }
+
+      .role-card[data-role="ally"]       { border-left: 5px solid #8fbf98; }
+      .role-card[data-role="challenger"] { border-left: 5px solid #d4a0a0; }
+      .role-card[data-role="auditor"]    { border-left: 5px solid #9bbdd4; }
+      .role-card[data-role="editor"]     { border-left: 5px solid #b8a3d6; }
+
+      .footer-note {
+        margin-top: 16px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.75;
+      }
+
+      @media (max-width: 960px) {
+        .publish-grid, .thinking-grid, .tree-board {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <section class="hero">
+        <span class="eyebrow">Viewpoint Forging</span>
+        <h1 id="hero-title"></h1>
+        <p class="lead" id="hero-lead"></p>
+        <div class="chips" id="hero-tags"></div>
+      </section>
+
+      <div class="switcher" role="tablist" aria-label="视图切换">
+        <button class="active" data-view-target="publish">发布视图</button>
+        <button data-view-target="thinking">思考视图</button>
+      </div>
+
+      <section class="view active" data-view="publish">
+        <div class="grid publish-grid">
+          <article class="panel">
+            <h2>最终观点陈述</h2>
+            <div id="statement-tags"></div>
+            <p class="statement" id="final-statement"></p>
+            <div class="footer-note" id="closing-question"></div>
+          </article>
+
+          <aside class="panel">
+            <h2>标题候选</h2>
+            <div class="title-list" id="title-list"></div>
+          </aside>
+        </div>
+
+        <div class="grid" style="margin-top: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+          <section class="panel">
+            <h3>核心判断</h3>
+            <div class="meta-list" id="core-claims"></div>
+          </section>
+          <section class="panel">
+            <h3>成立边界</h3>
+            <div class="meta-list" id="boundaries"></div>
+          </section>
+          <section class="panel">
+            <h3>版本演化</h3>
+            <div class="timeline" id="timeline"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" data-view="thinking">
+        <div class="grid thinking-grid">
+          <section class="panel">
+            <h2>论证树</h2>
+            <div class="tree-board">
+              <div class="tree-column">
+                <h3>核心结论</h3>
+                <div id="conclusion-column"></div>
+              </div>
+              <div class="tree-column">
+                <h3>支撑与前提</h3>
+                <div id="support-column"></div>
+              </div>
+              <div class="tree-column">
+                <h3>反驳与未决问题</h3>
+                <div id="challenge-column"></div>
+              </div>
+            </div>
+          </section>
+
+          <aside class="panel">
+            <h2>角色增量</h2>
+            <div class="role-cards" id="role-cards"></div>
+            <div class="footer-note">用不同颜色表示不同角色，只保留每轮最重要的增量，避免页面沦为冗长聊天记录。</div>
+          </aside>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      const report = {
+        title: '你以为自己失去了深度思考，其实更可能是注意力结构被重塑了',
+        lead: '这个模板把"发布视图"和"思考视图"放在同一个页面里：上层负责表达，下层负责复盘，让最终内容既能发出去，也能回头看见它是怎么长出来的。',
+        tags: ['受控提纯', '作者优先', '论证树', '博客可发布'],
+        publish: {
+          titles: [
+            {
+              title: '你不是不会思考了，你只是越来越难停留在一个问题里',
+              note: '偏共鸣，适合作为博客标题'
+            },
+            {
+              title: '"失去深度思考能力"也许不是能力退化，而是注意力结构变了',
+              note: '偏理性，适合作为正文标题'
+            },
+            {
+              title: '我们不是突然变浅了，而是被训练得越来越难以承受复杂性',
+              note: '适度锋利，适合引发讨论'
+            }
+          ],
+          statement: '很多人以为自己失去了深度思考能力，但更准确的描述也许是：我们越来越难在一个问题上停留足够久，直到复杂性真正显形。表面上看，这是思考能力的衰退；更深一层看，它更像是注意力结构在长期碎片化输入中被重新训练。即时反馈、频繁切换和持续更新，让我们更擅长快速反应，却更难承受那些短时间没有回报、必须反复咀嚼才能进入的问题。于是我们误把"停不下来"当成"想不出来"。当然，这并不意味着一切浅尝辄止都该归咎于外部环境；有时我们回避复杂性，本身也是因为害怕面对迟缓、模糊和不确定。但如果连这一点都不承认，我们就很容易把结构性问题误读成个人无能。',
+          sourceTags: ['作者原意', '共同修正'],
+          closingQuestion: '如果真正消失的不是思考能力，而是停留在复杂性里的耐心，那我们该训练的，是否从来都不只是"更会想"，而是"更能停下来"？',
+          coreClaims: [
+            '"想不深"不一定等于能力下降，也可能是停留时长不足。',
+            '碎片化输入训练的是切换与反馈依赖，而不是复杂问题停留。'
+          ],
+          boundaries: [
+            '不是所有浅层思考都由平台环境造成。',
+            '执行力、情绪回避与生活压力也会影响思考深度。'
+          ],
+          timeline: [
+            { version: 'v1', summary: '我不是失去深度思考能力，只是越来越难停下来。' },
+            { version: 'v2', summary: '问题可能不在能力，而在被重塑的注意力结构。' },
+            { version: 'v3', summary: '最终成稿加入了机制解释、边界说明和对"个人无能感"的修正。' }
+          ]
+        },
+        thinking: {
+          conclusion: [
+            { label: '当前核心结论', body: '很多"失去深度思考"的自我感受，本质上更像注意力结构被碎片化环境重塑后的结果。' }
+          ],
+          supports: [
+            { label: '支撑理由', body: '深度思考依赖长时间停留，而碎片化平台强化的是快速切换与即时反馈。' },
+            { label: '隐含前提', body: '思考能力的发挥受环境与注意力结构显著影响，而非只由个人意志决定。' }
+          ],
+          challenges: [
+            { label: '关键反驳', body: '也可能并不是环境问题，而是作者在回避困难问题本身。' },
+            { label: '未决问题', body: '如何区分"环境造成的浅化"和"个人主动逃避复杂性"？' }
+          ],
+          roles: [
+            { role: '共鸣扩写者', key: 'ally', summary: '把"停不下来"扩写成一种更普遍的时代经验，让读者更容易代入。' },
+            { role: '强反驳者', key: 'challenger', summary: '提醒不要把所有问题都甩给平台，否则会削弱观点可信度。' },
+            { role: '定义审计员', key: 'auditor', summary: '要求澄清"深度思考"是持续停留能力、抽象能力，还是耐受复杂性的能力。' },
+            { role: '结构编辑器', key: 'editor', summary: '把表达收束成"现象 → 机制 → 本质 → 边界"的链条。' }
+          ]
+        }
+      };
+
+      const setText = (id, value) => { document.getElementById(id).textContent = value; };
+      const appendList = (targetId, items, mapper) => {
+        const root = document.getElementById(targetId);
+        items.forEach((item) => root.appendChild(mapper(item)));
+      };
+
+      setText('hero-title', report.title);
+      setText('hero-lead', report.lead);
+      appendList('hero-tags', report.tags, (tag) => {
+        const el = document.createElement('span');
+        el.className = 'chip';
+        el.textContent = tag;
+        return el;
+      });
+
+      setText('final-statement', report.publish.statement);
+      setText('closing-question', report.publish.closingQuestion);
+
+      appendList('statement-tags', report.publish.sourceTags, (tag) => {
+        const el = document.createElement('span');
+        el.className = `tag ${tag === '作者原意' ? 'author' : tag === '共同修正' ? 'shared' : 'ai'}`;
+        el.textContent = tag;
+        return el;
+      });
+
+      appendList('title-list', report.publish.titles, (item) => {
+        const el = document.createElement('div');
+        el.className = 'title-item';
+        el.innerHTML = `<strong>${item.title}</strong><small>${item.note}</small>`;
+        return el;
+      });
+
+      appendList('core-claims', report.publish.coreClaims, (item) => {
+        const el = document.createElement('div');
+        el.className = 'meta-card';
+        el.textContent = item;
+        return el;
+      });
+
+      appendList('boundaries', report.publish.boundaries, (item) => {
+        const el = document.createElement('div');
+        el.className = 'meta-card';
+        el.textContent = item;
+        return el;
+      });
+
+      appendList('timeline', report.publish.timeline, (item) => {
+        const el = document.createElement('div');
+        el.className = 'timeline-item';
+        el.innerHTML = `<small>${item.version}</small>${item.summary}`;
+        return el;
+      });
+
+      appendList('conclusion-column', report.thinking.conclusion, (item) => {
+        const el = document.createElement('div');
+        el.className = 'tree-node';
+        el.innerHTML = `<small>${item.label}</small>${item.body}`;
+        return el;
+      });
+
+      appendList('support-column', report.thinking.supports, (item) => {
+        const el = document.createElement('div');
+        el.className = 'tree-node';
+        el.innerHTML = `<small>${item.label}</small>${item.body}`;
+        return el;
+      });
+
+      appendList('challenge-column', report.thinking.challenges, (item) => {
+        const el = document.createElement('div');
+        el.className = 'tree-node';
+        el.innerHTML = `<small>${item.label}</small>${item.body}`;
+        return el;
+      });
+
+      appendList('role-cards', report.thinking.roles, (item) => {
+        const el = document.createElement('div');
+        el.className = 'role-card';
+        el.dataset.role = item.key;
+        el.innerHTML = `<small>${item.role}</small>${item.summary}`;
+        return el;
+      });
+
+      document.querySelectorAll('[data-view-target]').forEach((button) => {
+        button.addEventListener('click', () => {
+          document.querySelectorAll('[data-view-target]').forEach((node) => node.classList.remove('active'));
+          document.querySelectorAll('[data-view]').forEach((node) => node.classList.remove('active'));
+          button.classList.add('active');
+          document.querySelector(`[data-view="${button.dataset.viewTarget}"]`).classList.add('active');
+        });
+      });
+    </script>
+  </body>
+</html>
